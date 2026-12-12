@@ -1,0 +1,17 @@
+{
+  "options.libgui.libgui_settings": "إعدادات LibGui",
+  "option.libgui.darkmode": "الوضع الداكن",
+  "widget.libgui.item_slot.narration.title": "خانة العنصر %s من %s",
+  "widget.libgui.labeled_slider.narration.title": "منزلق %s: عند %s بين %s و%s",
+  "widget.libgui.scroll_bar.narration.title": "شريط التمرير",
+  "widget.libgui.slider.narration.title": "منزلق: عند %s بين %s و%s",
+  "widget.libgui.slider.narration.usage": "حرّكه بالسحب أو بمفاتيح الأسهم",
+  "widget.libgui.tab.narration.title": "تبويب %s",
+  "widget.libgui.tab.narration.position": "التبويب %s من %s",
+  "widget.libgui.text_field.narration.title": "حقل نص: %s",
+  "widget.libgui.text_field.narration.suggestion": "اقتراح: %s",
+  "widget.libgui.toggle_button.narration.unnamed": "زر تبديل: %s",
+  "widget.libgui.toggle_button.narration.named": "زر تبديل: %s (%s)",
+  "widget.libgui.toggle_button.narration.on": "تشغيل",
+  "widget.libgui.toggle_button.narration.off": "إيقاف"
+}
