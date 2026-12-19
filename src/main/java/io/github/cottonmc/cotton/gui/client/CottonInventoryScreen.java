@@ -298,21 +298,20 @@ public class CottonInventoryScreen<T extends SyncedGuiDescription> extends Abstr
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		extractTooltip(graphics);
 		VisualLogger.render(graphics);
 	}
 
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
+	private void extractTooltip(GuiGraphicsExtractor graphics) {
 		WPanel root = description.getRootPanel();
-		WWidget hitChild = root.hit(mouseX- leftPos, mouseY- topPos);
-		if (hitChild!=null) hitChild.renderTooltip(graphics, leftPos, topPos, mouseX- leftPos, mouseY- topPos);
+		WWidget hitChild = root.hit(graphics.mouseX() - leftPos, graphics.mouseY() - topPos);
+		hitChild.renderTooltip(graphics, leftPos, topPos, graphics.mouseX() - leftPos, graphics.mouseY() - topPos);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor context) {
 		if (description.isTitleVisible()) {
 			int width = description.getRootPanel().getWidth();
 			ScreenDrawing.drawString(context, getTitle().getVisualOrderText(), description.getTitleAlignment(), titleLabelX, titleLabelY, width - 2 * titleLabelX, description.getTitleColor());

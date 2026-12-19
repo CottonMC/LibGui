@@ -7,9 +7,15 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 import io.github.cottonmc.cotton.gui.client.CottonClientScreen;
 import io.github.cottonmc.cotton.gui.client.CottonInventoryScreen;
@@ -31,17 +37,17 @@ public class LibGuiTestClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		MenuScreens.<TestDescription, CottonInventoryScreen<TestDescription>>register(
+		LibGuiTestClient.<TestDescription, CottonInventoryScreen<TestDescription>>registerMenuScreen(
 				LibGuiTest.GUI_SCREEN_HANDLER_TYPE,
 				CottonInventoryScreen::new
 		);
 
-		MenuScreens.<ReallySimpleDescription, CottonInventoryScreen<ReallySimpleDescription>>register(
+		LibGuiTestClient.<ReallySimpleDescription, CottonInventoryScreen<ReallySimpleDescription>>registerMenuScreen(
 				LibGuiTest.REALLY_SIMPLE_SCREEN_HANDLER_TYPE,
 				CottonInventoryScreen::new
 		);
 
-		MenuScreens.<TestItemDescription, CottonInventoryScreen<TestItemDescription>>register(
+		LibGuiTestClient.<TestItemDescription, CottonInventoryScreen<TestItemDescription>>registerMenuScreen(
 				LibGuiTest.ITEM_SCREEN_HANDLER_TYPE,
 				CottonInventoryScreen::new
 		);
@@ -78,6 +84,11 @@ public class LibGuiTestClient implements ClientModInitializer {
 						.then(literal("ghosticon").executes(openScreen(client -> new GhostIconTestGui())))
 						.then(literal("item").executes(openScreen(client -> new ItemTestGui())))
 		));
+	}
+
+	private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerMenuScreen(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> factory) {
+		var reg = (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN;
+		MenuScreens.register(reg, type, factory);
 	}
 
 	private static Command<FabricClientCommandSource> openScreen(Function<Minecraft, LightweightGuiDescription> screenFactory) {

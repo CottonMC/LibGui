@@ -172,7 +172,7 @@ public abstract class WAbstractSlider extends WWidget {
 		int pos = axisPos - getThumbWidth() / 2;
 		int rawValue = min + Math.round(valueToCoordRatio * pos);
 		int previousValue = value;
-		value = Mth.clamp(rawValue, min, max);
+		value = Math.clamp(rawValue, min, max);
 		if (value != previousValue) onValueChanged(value);
 	}
 
@@ -192,7 +192,7 @@ public abstract class WAbstractSlider extends WWidget {
 		}
 
 		int previous = value;
-		value = Mth.clamp(value + (int) Math.signum(verticalAmount) * Mth.ceil(valueToCoordRatio * Math.abs(verticalAmount) * 2), min, max);
+		value = Math.clamp(value + Mth.sign(verticalAmount) * Mth.ceil(valueToCoordRatio * Math.abs(verticalAmount) * 2), min, max);
 
 		if (previous != value) {
 			onValueChanged(value);
@@ -236,7 +236,7 @@ public abstract class WAbstractSlider extends WWidget {
 	 */
 	public void setValue(int value, boolean callListeners) {
 		int previous = this.value;
-		this.value = Mth.clamp(value, min, max);
+		this.value = Math.clamp(value, min, max);
 		if (callListeners && previous != this.value) {
 			onValueChanged(this.value);
 			if (draggingFinishedListener != null) draggingFinishedListener.accept(value);

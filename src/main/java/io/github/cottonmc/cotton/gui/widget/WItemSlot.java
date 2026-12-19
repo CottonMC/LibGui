@@ -10,9 +10,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import io.github.cottonmc.cotton.gui.GuiDescription;
@@ -26,6 +26,7 @@ import io.github.cottonmc.cotton.gui.widget.data.Rect2i;
 import io.github.cottonmc.cotton.gui.widget.focus.Focus;
 import io.github.cottonmc.cotton.gui.widget.focus.FocusModel;
 import io.github.cottonmc.cotton.gui.widget.icon.Icon;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.Nullable;
 
@@ -90,11 +91,12 @@ public class WItemSlot extends WWidget {
 	private @Nullable BackgroundPainter backgroundPainter;
 	private @Nullable Icon icon = null;
 	private boolean iconOnlyPaintedForEmptySlots = false;
-	private Container inventory;
-	private int startIndex = 0;
-	private int slotsWide = 1;
-	private int slotsHigh = 1;
-	private boolean big = false;
+	private final Container inventory;
+	private final int startIndex;
+	private final int slotsWide;
+	private final int slotsHigh;
+	private final boolean big;
+	private final Slot.Section section;
 	private boolean insertingAllowed = true;
 	private boolean takingAllowed = true;
 	private int focusedSlot = -1;
@@ -139,71 +141,95 @@ public class WItemSlot extends WWidget {
 		}
 	};
 
+	@ApiStatus.ScheduledForRemoval(inVersion = "20.0.0")
+	@Deprecated(forRemoval = true)
 	public WItemSlot(Container inventory, int startIndex, int slotsWide, int slotsHigh, boolean big) {
-		this();
-		this.inventory = inventory;
+		this(inventory, Slot.Section.INVENTORY, startIndex, slotsWide, slotsHigh, big);
+	}
+
+	/// Constructs a `WItemSlot`.
+	///
+	/// Prefer using a builder or a factory method instead of this constructor directly.
+	protected WItemSlot(Container container, Slot.Section section, int startIndex, int slotsWide, int slotsHigh, boolean big) {
+		this.inventory = container;
+		this.section = section;
 		this.startIndex = startIndex;
 		this.slotsWide = slotsWide;
 		this.slotsHigh = slotsHigh;
 		this.big = big;
-		//this.ltr = ltr;
-	}
-	
-	private WItemSlot() {
 		hoveredProperty().addListener((property, from, to) -> {
 			assert to != null;
 			if (!to) hoveredSlot = -1;
 		});
 	}
-	
+
+	/// @deprecated Use [#ofSingle(Container, Slot.Section, int)] instead.
+	@ApiStatus.ScheduledForRemoval(inVersion = "20.0.0")
+	@Deprecated(forRemoval = true)
 	public static WItemSlot of(Container inventory, int index) {
-		WItemSlot w = new WItemSlot();
-		w.inventory = inventory;
-		w.startIndex = index;
-		
-		return w;
+		return ofSingle(inventory, Slot.Section.CONTAINER, index);
 	}
-	
+
+	/// @deprecated Use [#ofGrid(Container, Slot.Section, int, int, int)] or the builder instead.
+	@ApiStatus.ScheduledForRemoval(inVersion = "20.0.0")
+	@Deprecated(forRemoval = true)
 	public static WItemSlot of(Container inventory, int startIndex, int slotsWide, int slotsHigh) {
-		WItemSlot w = new WItemSlot();
-		w.inventory = inventory;
-		w.startIndex = startIndex;
-		w.slotsWide = slotsWide;
-		w.slotsHigh = slotsHigh;
-		
-		return w;
+		return builder(inventory, Slot.Section.CONTAINER)
+			.startIndex(startIndex)
+			.dimensions(slotsWide, slotsHigh)
+			.build();
 	}
-	
-	public static WItemSlot outputOf(Container inventory, int index) {
-		WItemSlot w = new WItemSlot();
-		w.inventory = inventory;
-		w.startIndex = index;
-		w.big = true;
-		
-		return w;
+
+	/// Creates an item slot widget representing a single slot
+	/// with the [result section][Slot.Section#RESULT].
+	public static WItemSlot outputOf(Container container, int index) {
+		return builder(container, Slot.Section.RESULT).startIndex(index).big().build();
+	}
+
+	/// Creates a [WItemSlot.Builder].
+	///
+	/// @since 19.0.0
+	public static Builder builder(Container container, Slot.Section section) {
+		return new Builder(container, section);
+	}
+
+	/// Creates an item slot widget representing a single slot.
+	///
+	/// @since 19.0.0
+	public static WItemSlot ofSingle(Container container, Slot.Section section, int index) {
+		return builder(container, section).startIndex(index).build();
+	}
+
+	/// Creates an item slot widget representing a rectangular grid of slots.
+	///
+	/// @since 19.0.0
+	public static WItemSlot ofGrid(Container container, Slot.Section section, int startIndex, int slotsWide, int slotsHigh) {
+		return builder(container, section).startIndex(startIndex).dimensions(slotsWide, slotsHigh).build();
 	}
 
 	/**
 	 * Creates a 9x3 slot widget from the "main" part of a player inventory.
+	 *
+	 * <p>The slot section is {@link Slot.Section#INVENTORY}.
 	 *
 	 * @param inventory the player inventory
 	 * @return the created slot widget
 	 * @see WPlayerInvPanel
 	 */
 	public static WItemSlot ofPlayerStorage(Container inventory) {
-		WItemSlot w = new WItemSlot() {
-			@Override
-			protected Component getNarrationName() {
-				return inventory instanceof Inventory inv ? inv.getDisplayName() : NarrationMessages.Vanilla.INVENTORY;
-			}
-		};
-		w.inventory = inventory;
-		w.startIndex = 9;
-		w.slotsWide = 9;
-		w.slotsHigh = 3;
-		//w.ltr = false;
-		
-		return w;
+		return ofGrid(inventory, Slot.Section.INVENTORY, 9, 9, 3);
+	}
+
+	/// Creates a 9x1 slot widget representing the hotbar of a player inventory.
+	///
+	/// The slot section is [Slot.Section#HOTBAR].
+	///
+	/// @param inventory the player inventory
+	/// @return the created slot widget
+	/// @see WPlayerInvPanel
+	/// @since 19.0.0
+	public static WItemSlot ofPlayerHotbar(Container inventory) {
+		return ofGrid(inventory, Slot.Section.HOTBAR, 0, 9, 1);
 	}
 	
 	@Override
@@ -259,6 +285,12 @@ public class WItemSlot extends WWidget {
 	 */
 	public boolean isBigSlot() {
 		return big;
+	}
+
+	/// {@return the slot section of this item slot widget}
+	/// @since 19.0.0
+	public Slot.Section getSection() {
+		return section;
 	}
 
 	/**
@@ -402,7 +434,7 @@ public class WItemSlot extends WWidget {
 		for (int y = 0; y < slotsHigh; y++) {
 			for (int x = 0; x < slotsWide; x++) {
 				// The Slot object is offset +1 because it's the inner area of the slot.
-				ValidatedSlot slot = createSlotPeer(inventory, index, this.getAbsoluteX() + (x * 18) + 1, this.getAbsoluteY() + (y * 18) + 1);
+				ValidatedSlot slot = createSlotPeer(inventory, index, this.getAbsoluteX() + (x * 18) + 1, this.getAbsoluteY() + (y * 18) + 1, getSection());
 				slot.setInsertingAllowed(insertingAllowed);
 				slot.setTakingAllowed(takingAllowed);
 				slot.setInputFilter(inputFilter);
@@ -438,11 +470,12 @@ public class WItemSlot extends WWidget {
 	 * @param index     the index in the inventory
 	 * @param x         the X coordinate
 	 * @param y         the Y coordinate
+	 * @param section   the slot section
 	 * @return the created slot instance
 	 * @since 1.11.0
 	 */
-	protected ValidatedSlot createSlotPeer(Container inventory, int index, int x, int y) {
-		return new ValidatedSlot(inventory, index, x, y);
+	protected ValidatedSlot createSlotPeer(Container inventory, int index, int x, int y, Slot.Section section) {
+		return new ValidatedSlot(inventory, index, x, y, section);
 	}
 
 	/**
@@ -647,5 +680,55 @@ public class WItemSlot extends WWidget {
 		 * @param stack     the changed item stack
 		 */
 		void onStackChanged(WItemSlot slot, Container inventory, int index, ItemStack stack);
+	}
+
+	/// A builder for `WItemSlot`s.
+	///
+	/// @since 19.0.0
+	public static final class Builder {
+		private final Container container;
+		private int startIndex = 0;
+		private int slotsWide = 1;
+		private int slotsHigh = 1;
+		private boolean big = false;
+		private final Slot.Section section;
+
+		private Builder(Container container, Slot.Section section) {
+			Objects.requireNonNull(container, "container of WItemSlot");
+			Objects.requireNonNull(section, "section of WItemSlot");
+			this.container = container;
+			this.section = section;
+		}
+
+		/// Sets the starting index of the slots in the container.
+		public Builder startIndex(int startIndex) {
+			this.startIndex = startIndex;
+			return this;
+		}
+
+		/// Sets the dimensions of the item slot widget.
+		public Builder dimensions(int slotsWide, int slotsHigh) {
+			this.slotsWide = slotsWide;
+			this.slotsHigh = slotsHigh;
+			return this;
+		}
+
+		/// Makes this item slot use the big result slot dimensions.
+		public Builder big() {
+			this.big = true;
+			return this;
+		}
+
+		/// Builds the item slot widget.
+		public WItemSlot build() {
+			if ((slotsWide > 1 || slotsHigh > 1) && big) {
+				LOGGER.error("Big item slots used with non-1x1 WItemSlots, this will not render properly!");
+			}
+
+			if (slotsWide <= 0) throw new IllegalArgumentException("slotsWide <= 0");
+			if (slotsHigh <= 0) throw new IllegalArgumentException("slotsHigh <= 0");
+
+			return new WItemSlot(container, section, startIndex, slotsWide, slotsHigh, big);
+		}
 	}
 }

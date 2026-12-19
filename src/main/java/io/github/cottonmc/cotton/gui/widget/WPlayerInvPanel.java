@@ -77,12 +77,7 @@ public class WPlayerInvPanel extends WPlainPanel {
 		}
 
 		inventory = WItemSlot.ofPlayerStorage(playerInventory);
-		hotbar = new WItemSlot(playerInventory, 0, 9, 1, false) {
-			@Override
-			protected Component getNarrationName() {
-				return NarrationMessages.Vanilla.HOTBAR;
-			}
-		};
+		hotbar = WItemSlot.ofPlayerHotbar(playerInventory);
 		this.add(inventory, 0, y);
 		this.add(hotbar, 0, y + 58);
 	}

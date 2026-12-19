@@ -7,7 +7,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
@@ -45,7 +44,7 @@ public class LibGuiTest implements ModInitializer {
 		ITEM_SCREEN_HANDLER_TYPE = new ExtendedMenuType<>((syncId, inventory, slot) -> {
 			SlotAccess handStack = SlotAccess.forEquipmentSlot(inventory.player, slot);
 			return new TestItemDescription(syncId, inventory, handStack);
-		}, ByteBufCodecs.fromCodec(EquipmentSlot.CODEC).cast());
+		}, EquipmentSlot.STREAM_CODEC);
 		Registry.register(BuiltInRegistries.MENU, id("item_gui"), ITEM_SCREEN_HANDLER_TYPE);
 
 		REALLY_SIMPLE_SCREEN_HANDLER_TYPE = new MenuType<>(ReallySimpleDescription::new, FeatureFlagSet.of(FeatureFlags.VANILLA));

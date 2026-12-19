@@ -29,8 +29,8 @@ public class ValidatedSlot extends Slot {
 	protected final Multimap<WItemSlot, WItemSlot.ChangeListener> listeners = HashMultimap.create();
 	private boolean visible = true;
 
-	public ValidatedSlot(Container inventory, int index, int x, int y) {
-		super(inventory, index, x, y);
+	public ValidatedSlot(Container inventory, int index, int x, int y, Section section) {
+		super(inventory, index, x, y, section);
 		Objects.requireNonNull(inventory, "Can't make an itemslot from a null inventory!");
 		this.slotNumber = index;
 	}

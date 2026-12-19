@@ -15,14 +15,14 @@ abstract class AbstractContainerScreenMixin {
 			method = "extractContents",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+					target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
 					shift = At.Shift.AFTER
 			),
 			allow = 1
 	)
-	private void onSuperRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+	private void onSuperRender(GuiGraphicsExtractor graphics, CallbackInfo info) {
 		if ((Object) this instanceof CottonInventoryScreen<?> cottonInventoryScreen) {
-			cottonInventoryScreen.paintDescription(context, mouseX, mouseY, delta);
+			cottonInventoryScreen.paintDescription(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 		}
 	}
 }

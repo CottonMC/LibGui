@@ -97,8 +97,8 @@ public record WidgetHudElement(WWidget widget, @Nullable Positioner positioner) 
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
-		render(context, widget, positioner);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		render(graphics, widget, positioner);
 	}
 
 	@ApiStatus.Internal

@@ -25,14 +25,14 @@
 	"mixins": ["mixins.libgui.json"],
 	"depends": {
 		"java": ">=25",
-		"fabricloader": ">=0.19.5",
-		"fabric-api-base": "^2.0.6",
-		"fabric-lifecycle-events-v1": "^4.1.9",
-		"fabric-networking-api-v1": "^6.3.8",
-		"fabric-rendering-v1": "^27.0.14",
+		"fabricloader": ">=0.20.1",
+		"fabric-api-base": "^2.2.0",
+		"fabric-lifecycle-events-v1": "^4.1.16",
+		"fabric-networking-api-v1": "^6.4.11",
+		"fabric-rendering-v1": "^30.0.4",
 		"fabric-resource-loader-v1": "*",
-		"minecraft": ">=26.3-rc.2",
-		"jankson": "^14.0.0",
+		"minecraft": ">=26.4.1",
+		"jankson": "^15.0.0",
 		"libninepatch": "^1.2.0"
 	},
 	"suggests": {

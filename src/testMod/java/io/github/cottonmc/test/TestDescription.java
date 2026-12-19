@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 
@@ -62,7 +63,7 @@ public class TestDescription extends SyncedGuiDescription {
 
 		WGridPanel root = (WGridPanel)this.getRootPanel();
 
-		WItemSlot slot = WItemSlot.of(blockInventory, 0, 4, 1);
+		WItemSlot slot = WItemSlot.ofGrid(blockInventory, Slot.Section.CONTAINER, 0, 4, 1);
 		root.add(slot, 0, 1);
 
 		WButton buttonA = new WButton();
@@ -92,7 +93,7 @@ public class TestDescription extends SyncedGuiDescription {
 		glassIconToggle.setOnToggle(glassOutputSlot::setIconOnlyPaintedForEmptySlots);
 		root.add(glassIconToggle, 0, 10);
 
-		root.add(WItemSlot.of(blockInventory, 7).setIcon(new TextureIcon(LibGuiTest.id("saddle.png"))).setInputFilter(stack -> stack.is(Items.SADDLE)), 7, 10);
+		root.add(WItemSlot.ofSingle(blockInventory, Slot.Section.CONTAINER, 7).setIcon(new TextureIcon(LibGuiTest.id("saddle.png"))).setInputFilter(stack -> stack.is(Items.SADDLE)), 7, 10);
 
 		root.add(createPlayerInventoryPanel(), 0, 11);
 		System.out.println(root.toString());

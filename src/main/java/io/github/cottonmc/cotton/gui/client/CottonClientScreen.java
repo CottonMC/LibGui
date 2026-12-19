@@ -134,13 +134,13 @@ public class CottonClientScreen extends Screen implements CottonScreenImpl {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-		paint(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		paint(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 		
 		WPanel root = description.getRootPanel();
-		WWidget hitChild = root.hit(mouseX-left, mouseY-top);
-		if (hitChild!=null) hitChild.renderTooltip(graphics, left, top, mouseX-left, mouseY-top);
+		WWidget hitChild = root.hit(graphics.mouseX() - left, graphics.mouseY() - top);
+		hitChild.renderTooltip(graphics, left, top, graphics.mouseX() - left, graphics.mouseY() - top);
 
 		VisualLogger.render(graphics);
 	}
