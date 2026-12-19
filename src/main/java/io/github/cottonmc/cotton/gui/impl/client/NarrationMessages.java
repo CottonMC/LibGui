@@ -3,7 +3,6 @@ package io.github.cottonmc.cotton.gui.impl.client;
 import net.minecraft.network.chat.Component;
 
 public final class NarrationMessages {
-	public static final String ITEM_SLOT_TITLE_KEY = "widget.libgui.item_slot.narration.title";
 	public static final String LABELED_SLIDER_TITLE_KEY = "widget.libgui.labeled_slider.narration.title";
 	public static final Component SCROLL_BAR_TITLE = Component.translatable("widget.libgui.scroll_bar.narration.title");
 	public static final String SLIDER_MESSAGE_KEY = "widget.libgui.slider.narration.title";
@@ -21,8 +20,6 @@ public final class NarrationMessages {
 		public static final Component BUTTON_USAGE_FOCUSED = Component.translatable("narration.button.usage.focused");
 		public static final Component BUTTON_USAGE_HOVERED = Component.translatable("narration.button.usage.hovered");
 		public static final Component COMPONENT_LIST_USAGE = Component.translatable("narration.component_list.usage");
-		public static final Component INVENTORY = Component.translatable("container.inventory");
 		public static final String SCREEN_POSITION_KEY = "narrator.position.screen";
-		public static final Component HOTBAR = Component.translatable("options.attack.hotbar");
 	}
 }

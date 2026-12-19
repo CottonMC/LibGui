@@ -1,7 +1,6 @@
 {
   "options.libgui.libgui_settings": "LibGui设置",
   "option.libgui.darkmode": "深色模式",
-  "widget.libgui.item_slot.narration.title": "物品槽:%s/%s",
   "widget.libgui.labeled_slider.narration.title": "%s滑块,当前值为:%s,区间范围为:%s到%s",
   "widget.libgui.scroll_bar.narration.title": "滚动条",
   "widget.libgui.slider.narration.title": "滑块,当前值为:%s,区间范围为:%s到%s",

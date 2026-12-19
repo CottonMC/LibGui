@@ -1,7 +1,6 @@
 {
   "options.libgui.libgui_settings": "Paramètres de LibGui",
   "option.libgui.darkmode": "Mode sombre",
-  "widget.libgui.item_slot.narration.title": "Emplacement %s sur %s",
   "widget.libgui.labeled_slider.narration.title": "%s slider: at %s between %s and %s",
   "widget.libgui.scroll_bar.narration.title": "Barre de défilement",
   "widget.libgui.slider.narration.title": "Curseur: à %s entre %s et %s",
