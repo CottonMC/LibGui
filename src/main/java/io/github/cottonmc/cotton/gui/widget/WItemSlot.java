@@ -2,16 +2,10 @@ package io.github.cottonmc.cotton.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,11 +14,6 @@ import io.github.cottonmc.cotton.gui.ValidatedSlot;
 import io.github.cottonmc.cotton.gui.client.BackgroundPainter;
 import io.github.cottonmc.cotton.gui.impl.LibGuiCommon;
 import io.github.cottonmc.cotton.gui.impl.VisualLogger;
-import io.github.cottonmc.cotton.gui.impl.client.NarrationMessages;
-import io.github.cottonmc.cotton.gui.widget.data.InputResult;
-import io.github.cottonmc.cotton.gui.widget.data.Rect2i;
-import io.github.cottonmc.cotton.gui.widget.focus.Focus;
-import io.github.cottonmc.cotton.gui.widget.focus.FocusModel;
 import io.github.cottonmc.cotton.gui.widget.icon.Icon;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.UnmodifiableView;
@@ -37,7 +26,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 /**
  * A widget that displays an item that can be interacted with.
@@ -99,47 +87,9 @@ public class WItemSlot extends WWidget {
 	private final Slot.Section section;
 	private boolean insertingAllowed = true;
 	private boolean takingAllowed = true;
-	private int focusedSlot = -1;
-	private int hoveredSlot = -1;
 	private Predicate<ItemStack> inputFilter = ValidatedSlot.DEFAULT_ITEM_FILTER;
 	private Predicate<ItemStack> outputFilter = ValidatedSlot.DEFAULT_ITEM_FILTER;
 	private final Set<ChangeListener> listeners = new HashSet<>();
-	private final FocusModel<Integer> focusModel = new FocusModel<>() {
-		@Override
-		public boolean isFocused(Focus<Integer> focus) {
-			return focusedSlot == focus.key();
-		}
-
-		@Override
-		public void setFocused(Focus<Integer> focus) {
-			focusedSlot = focus.key();
-		}
-
-		@Override
-		public Stream<Focus<Integer>> foci() {
-			Stream.Builder<Focus<Integer>> builder = Stream.builder();
-			int index = 0;
-
-			for (int y = 0; y < slotsHigh; y++) {
-				for (int x = 0; x < slotsWide; x++) {
-					int slotX = x * 18;
-					int slotY = y * 18;
-					int size = 18;
-
-					if (big) {
-						slotX -= 4;
-						slotY -= 4;
-						size = 26;
-					}
-
-					builder.add(new Focus<>(index, new Rect2i(slotX, slotY, size, size)));
-					index++;
-				}
-			}
-
-			return builder.build();
-		}
-	};
 
 	@ApiStatus.ScheduledForRemoval(inVersion = "20.0.0")
 	@Deprecated(forRemoval = true)
@@ -157,10 +107,6 @@ public class WItemSlot extends WWidget {
 		this.slotsWide = slotsWide;
 		this.slotsHigh = slotsHigh;
 		this.big = big;
-		hoveredProperty().addListener((property, from, to) -> {
-			assert to != null;
-			if (!to) hoveredSlot = -1;
-		});
 	}
 
 	/// @deprecated Use [#ofSingle(Container, Slot.Section, int)] instead.
@@ -240,11 +186,6 @@ public class WItemSlot extends WWidget {
 	@Override
 	public int getHeight() {
 		return slotsHigh * 18;
-	}
-
-	@Override
-	public boolean canFocus() {
-		return true;
 	}
 
 	/**
@@ -415,16 +356,6 @@ public class WItemSlot extends WWidget {
 		return this;
 	}
 
-	/**
-	 * Gets the currently focused slot index.
-	 *
-	 * @return the currently focused slot, or -1 if this widget isn't focused
-	 * @since 2.0.0
-	 */
-	public int getFocusedSlot() {
-		return focusedSlot;
-	}
-
 	@Override
 	public void validate(GuiDescription host) {
 		super.validate(host);
@@ -434,11 +365,12 @@ public class WItemSlot extends WWidget {
 		for (int y = 0; y < slotsHigh; y++) {
 			for (int x = 0; x < slotsWide; x++) {
 				// The Slot object is offset +1 because it's the inner area of the slot.
-				ValidatedSlot slot = createSlotPeer(inventory, index, this.getAbsoluteX() + (x * 18) + 1, this.getAbsoluteY() + (y * 18) + 1, getSection());
+				ValidatedSlot slot = createSlotPeer(inventory, index, this.getAbsoluteX() + (x * 18) + 1, this.getAbsoluteY() + (y * 18) + 2, getSection());
 				slot.setInsertingAllowed(insertingAllowed);
 				slot.setTakingAllowed(takingAllowed);
 				slot.setInputFilter(inputFilter);
 				slot.setOutputFilter(outputFilter);
+				slot.setNarrationName(getNarrationName());
 				for (ChangeListener listener : listeners) {
 					slot.addChangeListener(this, listener);
 				}
@@ -447,20 +379,6 @@ public class WItemSlot extends WWidget {
 				index++;
 			}
 		}
-	}
-
-	@Environment(EnvType.CLIENT)
-	@Override
-	public InputResult onKeyPressed(KeyEvent input) {
-		if (input.isSelection() && host instanceof AbstractContainerMenu handler && focusedSlot >= 0) {
-			Minecraft client = Minecraft.getInstance();
-
-			ValidatedSlot peer = peers.get(focusedSlot);
-			client.gameMode.handleContainerInput(handler.containerId, peer.index, 0, ContainerInput.PICKUP, client.player);
-			return InputResult.PROCESSED;
-		}
-
-		return InputResult.IGNORED;
 	}
 
 	/**
@@ -580,16 +498,6 @@ public class WItemSlot extends WWidget {
 		}
 	}
 
-	@Override
-	public @Nullable FocusModel<?> getFocusModel() {
-		return focusModel;
-	}
-
-	@Override
-	public void onFocusLost() {
-		focusedSlot = -1;
-	}
-
 	/**
 	 * Adds a change listener to this slot.
 	 * Does nothing if the listener is already registered.
@@ -615,14 +523,6 @@ public class WItemSlot extends WWidget {
 	}
 
 	@Override
-	public InputResult onMouseMove(int x, int y) {
-		int slotX = x / 18;
-		int slotY = y / 18;
-		hoveredSlot = slotX + slotY * slotsWide;
-		return InputResult.PROCESSED;
-	}
-
-	@Override
 	public void onHidden() {
 		super.onHidden();
 
@@ -637,25 +537,12 @@ public class WItemSlot extends WWidget {
 		backgroundPainter = BackgroundPainter.SLOT;
 	}
 
-	@Environment(EnvType.CLIENT)
-	@Override
-	public void addNarrations(NarrationElementOutput builder) {
-		List<Component> parts = new ArrayList<>();
-		Component name = getNarrationName();
-		if (name != null) parts.add(name);
-
-		if (focusedSlot >= 0) {
-			parts.add(Component.translatable(NarrationMessages.ITEM_SLOT_TITLE_KEY, focusedSlot + 1, slotsWide * slotsHigh));
-		} else if (hoveredSlot >= 0) {
-			parts.add(Component.translatable(NarrationMessages.ITEM_SLOT_TITLE_KEY, hoveredSlot + 1, slotsWide * slotsHigh));
-		}
-
-		builder.add(NarratedElementType.TITLE, parts.toArray(new Component[0]));
-	}
-
 	/**
 	 * Returns a "narration name" for this slot.
 	 * It's narrated before the slot index. One example of a narration name would be "hotbar" for the player's hotbar.
+	 *
+	 * <p>This is primarily set using a {@linkplain Slot.Section slot section},
+	 * but can also be overridden to provide a different narration name.
 	 *
 	 * @return the narration name, or null if there's none for this slot
 	 * @since 4.2.0

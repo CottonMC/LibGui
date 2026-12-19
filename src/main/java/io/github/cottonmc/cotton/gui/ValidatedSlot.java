@@ -1,5 +1,6 @@
 package io.github.cottonmc.cotton.gui;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -9,6 +10,7 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import io.github.cottonmc.cotton.gui.impl.VisualLogger;
 import io.github.cottonmc.cotton.gui.widget.WItemSlot;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -28,6 +30,7 @@ public class ValidatedSlot extends Slot {
 	private Predicate<ItemStack> outputFilter = DEFAULT_ITEM_FILTER;
 	protected final Multimap<WItemSlot, WItemSlot.ChangeListener> listeners = HashMultimap.create();
 	private boolean visible = true;
+	private @Nullable Component narrationName;
 
 	public ValidatedSlot(Container inventory, int index, int x, int y, Section section) {
 		super(inventory, index, x, y, section);
@@ -189,5 +192,17 @@ public class ValidatedSlot extends Slot {
 	 */
 	public void setVisible(boolean visible) {
 		this.visible = visible;
+	}
+
+	@Override
+	public @Nullable Component getNarrationName() {
+		return narrationName;
+	}
+
+	/// Sets the narration name of this slot.
+	///
+	/// @since 19.0.0
+	public void setNarrationName(@Nullable Component narrationName) {
+		this.narrationName = narrationName;
 	}
 }

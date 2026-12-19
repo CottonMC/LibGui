@@ -64,19 +64,11 @@ public interface BackgroundPainter {
 						int sy = (y * 18) + top - 4;
 						ScreenDrawing.texturedRect(context, sx, sy, 26, 26, WItemSlot.SLOT_TEXTURE,
 								18 * px, 0, 44 * px, 26 * px, 0xFF_FFFFFF);
-						if (slot.getFocusedSlot() == index) {
-							ScreenDrawing.texturedRect(context, sx, sy, 26, 26, WItemSlot.SLOT_TEXTURE,
-									18 * px, 26 * px, 44 * px, 52 * px, 0xFF_FFFFFF);
-						}
 					} else {
 						int sx = (x * 18) + left;
 						int sy = (y * 18) + top;
 						ScreenDrawing.texturedRect(context, sx, sy, 18, 18, WItemSlot.SLOT_TEXTURE,
 								0, 0, 18 * px, 18 * px, 0xFF_FFFFFF);
-						if (slot.getFocusedSlot() == index) {
-							ScreenDrawing.texturedRect(context, sx, sy, 18, 18, WItemSlot.SLOT_TEXTURE,
-									0, 26 * px, 18 * px, 44 * px, 0xFF_FFFFFF);
-						}
 					}
 				}
 			}
