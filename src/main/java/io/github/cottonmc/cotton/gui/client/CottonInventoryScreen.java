@@ -123,6 +123,7 @@ public class CottonInventoryScreen<T extends SyncedGuiDescription> extends Abstr
 		GuiEventListener rootPanelElement = FocusElements.ofPanel(root);
 		((ScreenAccessor) this).libgui$getChildren().add(rootPanelElement);
 		setInitialFocus(rootPanelElement);
+		updateSlotWidgets();
 	}
 
 	@Override
