@@ -332,7 +332,7 @@ public class CottonInventoryScreen<T extends SyncedGuiDescription> extends Abstr
 
 	@Override
 	protected void updateNarratedWidget(NarrationElementOutput builder) {
-		NarrationHelper.addNarrations(description.getRootPanel(), builder);
+		NarrationHelper.addNarrations(this, description.getRootPanel(), builder, super::updateNarratedWidget);
 	}
 
 	@Override

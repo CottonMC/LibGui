@@ -17,8 +17,13 @@
 		"client.EditBoxAccessor",
 		"client.GuiGraphicsExtractorAccessor",
 		"client.GuiMixin",
-		"client.ScreenAccessor"
+		"client.ScreenAccessor",
+		"client.ScreenMixin"
 	],
+
+	"mixinextras": {
+		"minVersion": "0.5.5"
+	},
 
 	"injectors": {
 		"defaultRequire": 1

@@ -249,6 +249,6 @@ public class CottonClientScreen extends Screen implements CottonScreenImpl {
 
 	@Override
 	protected void updateNarratedWidget(NarrationElementOutput builder) {
-		NarrationHelper.addNarrations(description.getRootPanel(), builder);
+		NarrationHelper.addNarrations(this, description.getRootPanel(), builder, super::updateNarratedWidget);
 	}
 }
